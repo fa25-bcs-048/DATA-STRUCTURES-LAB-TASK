@@ -1,0 +1,120 @@
+// Lab 6 - Graded Lab Task 1
+// Implement the methods developed in Activity 1 for a Dynamic Queue,
+// i.e. the Linked implementation of the Queue.
+
+#include <iostream>
+#include <new>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+class Que {
+    Node* front;     // node from which elements are removed
+    Node* rear;      // node at which elements are inserted
+    int count;
+
+public:
+    Que() {
+        front = NULL;
+        rear = NULL;
+        count = 0;
+    }
+
+    ~Que() { deleteQueue(); }
+
+    bool is_empty() { return front == NULL; }
+
+    // A linked queue has no fixed capacity. It is "full" only when memory runs out.
+    bool is_full() {
+        Node* test = new (nothrow) Node;
+        if (test == NULL) return true;
+        delete test;
+        return false;
+    }
+
+    void display() {
+        if (is_empty()) {
+            cout << "\n Queue is empty....";
+            return;
+        }
+        int i = 0;
+        for (Node* p = front; p != NULL; p = p->next, i++)
+            cout << "\n Value at position " << i << " is: " << p->data;
+    }
+
+    void Enqueue(int x) {
+        if (is_full()) {
+            cout << "No space ";
+            return;
+        }
+        Node* p = new Node;
+        p->data = x;
+        p->next = NULL;
+
+        if (is_empty())
+            front = rear = p;
+        else {
+            rear->next = p;
+            rear = p;
+        }
+        count++;
+    }
+
+    int Dequeue() {
+        if (is_empty()) {
+            cout << "\n Queue is already empty";
+            return -1;
+        }
+        Node* p = front;
+        int x = p->data;
+        front = front->next;
+        if (front == NULL) rear = NULL;     // queue became empty
+        delete p;
+        count--;
+        return x;
+    }
+
+    int size() { return count; }
+
+    // Delete the whole queue
+    void deleteQueue() {
+        while (!is_empty()) Dequeue();
+    }
+};
+
+int main() {
+    Que q1;
+    Que q2;
+    Que q3;
+
+    q1.Enqueue(5);
+    q2.Enqueue(7);
+    q2.Enqueue(8);
+    q2.Enqueue(9);
+    q3.Enqueue(6);
+
+    cout << "Queue q2 contents:";
+    q2.display();
+
+    int x = q2.Dequeue();
+    cout << "\n\nDequeued element from q2 is: " << x;
+
+    cout << "\n\nQueue q2 after dequeue:";
+    q2.display();
+    cout << "\nSize of q2: " << q2.size();
+
+    q1.Dequeue();
+    cout << "\n\nQueue q1 after dequeue:";
+    q1.display();
+
+    q1.Dequeue();   // dequeue from empty queue
+
+    q3.deleteQueue();
+    cout << "\n\nQueue q3 after deleting whole queue:";
+    q3.display();
+    cout << endl;
+    return 0;
+}
