@@ -1,0 +1,180 @@
+// Lab 11 - Graded Lab Task 3
+// "Graph part of your project" - sample project: City Road Network
+// Cities are vertices, roads (with distance in km) are weighted undirected edges.
+
+#include <iostream>
+#include <string>
+#include <climits>
+using namespace std;
+
+#define MAX 10
+
+class Graph {
+    string name[MAX];
+    int adj[MAX][MAX];      // 0 = no edge, otherwise edge weight
+    int n;
+
+    int indexOf(const string &city) {
+        for (int i = 0; i < n; i++)
+            if (name[i] == city) return i;
+        return -1;
+    }
+
+    void dfsUtil(int u, bool visited[]) {
+        visited[u] = true;
+        cout << name[u] << " ";
+        for (int v = 0; v < n; v++)
+            if (adj[u][v] && !visited[v])
+                dfsUtil(v, visited);
+    }
+
+public:
+    Graph() {
+        n = 0;
+        for (int i = 0; i < MAX; i++)
+            for (int j = 0; j < MAX; j++)
+                adj[i][j] = 0;
+    }
+
+    void addCity(const string &city) {
+        if (n == MAX)            { cout << "Graph is full.\n"; return; }
+        if (indexOf(city) != -1) { cout << city << " already exists.\n"; return; }
+        name[n++] = city;
+    }
+
+    void addRoad(const string &a, const string &b, int km) {
+        int u = indexOf(a), v = indexOf(b);
+        if (u == -1 || v == -1) { cout << "City not found: " << a << " / " << b << endl; return; }
+        adj[u][v] = adj[v][u] = km;
+    }
+
+    void removeRoad(const string &a, const string &b) {
+        int u = indexOf(a), v = indexOf(b);
+        if (u == -1 || v == -1 || !adj[u][v]) { cout << "Road not found.\n"; return; }
+        adj[u][v] = adj[v][u] = 0;
+    }
+
+    void displayMatrix() {
+        cout << "\nAdjacency Matrix:\n\t";
+        for (int i = 0; i < n; i++) cout << name[i].substr(0, 4) << "\t";
+        cout << endl;
+        for (int i = 0; i < n; i++) {
+            cout << name[i].substr(0, 4) << "\t";
+            for (int j = 0; j < n; j++) cout << adj[i][j] << "\t";
+            cout << endl;
+        }
+    }
+
+    void displayList() {
+        cout << "\nAdjacency List:\n";
+        for (int i = 0; i < n; i++) {
+            cout << name[i] << " -> ";
+            for (int j = 0; j < n; j++)
+                if (adj[i][j]) cout << name[j] << "(" << adj[i][j] << ") ";
+            cout << endl;
+        }
+    }
+
+    void DFS(const string &start) {
+        int s = indexOf(start);
+        if (s == -1) { cout << "City not found.\n"; return; }
+        bool visited[MAX] = {false};
+        cout << "DFS from " << start << ": ";
+        dfsUtil(s, visited);
+        cout << endl;
+    }
+
+    void BFS(const string &start) {
+        int s = indexOf(start);
+        if (s == -1) { cout << "City not found.\n"; return; }
+        bool visited[MAX] = {false};
+        int q[MAX], f = 0, r = 0;
+
+        visited[s] = true;
+        q[r++] = s;
+        cout << "BFS from " << start << ": ";
+        while (f < r) {
+            int u = q[f++];
+            cout << name[u] << " ";
+            for (int v = 0; v < n; v++)
+                if (adj[u][v] && !visited[v]) {
+                    visited[v] = true;
+                    q[r++] = v;
+                }
+        }
+        cout << endl;
+    }
+
+    // Dijkstra's shortest path
+    void shortestPath(const string &from, const string &to) {
+        int s = indexOf(from), t = indexOf(to);
+        if (s == -1 || t == -1) { cout << "City not found.\n"; return; }
+
+        int dist[MAX], prev[MAX];
+        bool done[MAX];
+        for (int i = 0; i < n; i++) { dist[i] = INT_MAX; prev[i] = -1; done[i] = false; }
+        dist[s] = 0;
+
+        for (int c = 0; c < n; c++) {
+            int u = -1;
+            for (int i = 0; i < n; i++)
+                if (!done[i] && (u == -1 || dist[i] < dist[u])) u = i;
+            if (u == -1 || dist[u] == INT_MAX) break;
+            done[u] = true;
+
+            for (int v = 0; v < n; v++)
+                if (adj[u][v] && !done[v] && dist[u] + adj[u][v] < dist[v]) {
+                    dist[v] = dist[u] + adj[u][v];
+                    prev[v] = u;
+                }
+        }
+
+        if (dist[t] == INT_MAX) { cout << "No route from " << from << " to " << to << endl; return; }
+
+        // rebuild path
+        int path[MAX], len = 0;
+        for (int v = t; v != -1; v = prev[v]) path[len++] = v;
+
+        cout << "Shortest route " << from << " -> " << to << ": ";
+        for (int i = len - 1; i >= 0; i--) {
+            cout << name[path[i]];
+            if (i) cout << " -> ";
+        }
+        cout << "  (" << dist[t] << " km)" << endl;
+    }
+};
+
+int main() {
+    Graph g;
+
+    g.addCity("Lahore");
+    g.addCity("Islamabad");
+    g.addCity("Karachi");
+    g.addCity("Multan");
+    g.addCity("Peshawar");
+    g.addCity("Quetta");
+
+    g.addRoad("Lahore", "Islamabad", 375);
+    g.addRoad("Lahore", "Multan", 340);
+    g.addRoad("Islamabad", "Peshawar", 180);
+    g.addRoad("Multan", "Karachi", 890);
+    g.addRoad("Multan", "Quetta", 720);
+    g.addRoad("Karachi", "Quetta", 690);
+    g.addRoad("Islamabad", "Multan", 530);
+
+    g.displayMatrix();
+    g.displayList();
+
+    cout << endl;
+    g.DFS("Lahore");
+    g.BFS("Lahore");
+
+    cout << endl;
+    g.shortestPath("Lahore", "Karachi");
+    g.shortestPath("Peshawar", "Quetta");
+
+    cout << "\nRemoving road Multan - Karachi...\n";
+    g.removeRoad("Multan", "Karachi");
+    g.shortestPath("Lahore", "Karachi");
+    return 0;
+}
