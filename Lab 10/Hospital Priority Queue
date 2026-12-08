@@ -1,0 +1,133 @@
+// Lab 10 - Graded Lab Task 1
+// Hospital Registration System using a Priority Queue (max-heap, array based)
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+#define MAX 100
+
+// a. Struct for a patient
+struct Patient {
+    int id;
+    string name;
+    int age;
+    int condition;   // priority: 3 = Critical, 2 = Serious, 1 = Normal
+    int arrival;     // arrival order, used to break ties
+};
+
+// b/c. Heap based priority queue
+Patient H[MAX];
+int sz = -1;
+int arrivalCounter = 0;
+
+int parent(int i)     { return (i - 1) / 2; }
+int leftChild(int i)  { return 2 * i + 1; }
+int rightChild(int i) { return 2 * i + 2; }
+
+// returns true if a should be served before b
+bool higher(const Patient &a, const Patient &b) {
+    if (a.condition != b.condition)
+        return a.condition > b.condition;
+    return a.arrival < b.arrival;
+}
+
+string conditionName(int c) {
+    switch (c) {
+        case 3:  return "Critical";
+        case 2:  return "Serious";
+        default: return "Normal";
+    }
+}
+
+void shiftUp(int i) {
+    while (i > 0 && higher(H[i], H[parent(i)])) {
+        swap(H[i], H[parent(i)]);
+        i = parent(i);
+    }
+}
+
+void shiftDown(int i) {
+    int best = i;
+    int l = leftChild(i), r = rightChild(i);
+
+    if (l <= sz && higher(H[l], H[best])) best = l;
+    if (r <= sz && higher(H[r], H[best])) best = r;
+
+    if (best != i) {
+        swap(H[i], H[best]);
+        shiftDown(best);
+    }
+}
+
+bool isEmpty() { return sz == -1; }
+bool isFull()  { return sz == MAX - 1; }
+
+// Register a new patient (enqueue)
+void registerPatient(int id, string name, int age, int condition) {
+    if (isFull()) {
+        cout << "Hospital is full! Cannot register " << name << endl;
+        return;
+    }
+    if (condition < 1 || condition > 3) {
+        cout << "Invalid condition for " << name << " (use 1, 2 or 3)" << endl;
+        return;
+    }
+    Patient p = {id, name, age, condition, arrivalCounter++};
+    H[++sz] = p;
+    shiftUp(sz);
+    cout << "Registered: " << name << " (ID " << id << ", " << conditionName(condition) << ")" << endl;
+}
+
+// Treat the most urgent patient (dequeue)
+Patient treatNextPatient() {
+    Patient result = H[0];
+    H[0] = H[sz--];
+    shiftDown(0);
+    return result;
+}
+
+// Look at the next patient without removing
+void viewNextPatient() {
+    if (isEmpty()) {
+        cout << "No patients waiting." << endl;
+        return;
+    }
+    cout << "Next patient: " << H[0].name << " (" << conditionName(H[0].condition) << ")" << endl;
+}
+
+// Display all waiting patients (heap order)
+void displayWaiting() {
+    if (isEmpty()) {
+        cout << "No patients waiting." << endl;
+        return;
+    }
+    cout << "\nWaiting patients (heap order):" << endl;
+    cout << "ID\tName\t\tAge\tCondition" << endl;
+    for (int i = 0; i <= sz; i++)
+        cout << H[i].id << "\t" << H[i].name << "\t\t" << H[i].age << "\t" << conditionName(H[i].condition) << endl;
+    cout << endl;
+}
+
+int main() {
+    registerPatient(1, "Ali",    45, 1);
+    registerPatient(2, "Sara",   30, 3);
+    registerPatient(3, "Usman",  60, 2);
+    registerPatient(4, "Hina",   25, 1);
+    registerPatient(5, "Bilal",  52, 3);
+    registerPatient(6, "Ayesha", 38, 2);
+
+    displayWaiting();
+    viewNextPatient();
+
+    cout << "\n--- Treating patients in priority order ---" << endl;
+    while (!isEmpty()) {
+        Patient p = treatNextPatient();
+        cout << "Treating: " << p.name << " (ID " << p.id << ", Age " << p.age
+             << ", " << conditionName(p.condition) << ")" << endl;
+    }
+
+    cout << endl;
+    viewNextPatient();
+    return 0;
+}
