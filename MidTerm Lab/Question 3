@@ -1,0 +1,131 @@
+// Data Structures Lab Mid Term - Question 3
+// Part A: Reverse a singly linked list (with pointer trace per iteration)
+// Part B: Delete every second (alternate) node of a singly linked list
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+void insertEnd(Node*& head, int value) {
+    Node* n = new Node;
+    n->data = value;
+    n->next = nullptr;
+
+    if (head == nullptr) {
+        head = n;
+        return;
+    }
+
+    Node* temp = head;
+    while (temp->next != nullptr)
+        temp = temp->next;
+    temp->next = n;
+}
+
+void display(Node* head) {
+    if (head == nullptr) {
+        cout << "List is empty" << endl;
+        return;
+    }
+    Node* temp = head;
+    while (temp != nullptr) {
+        cout << temp->data << " -> ";
+        temp = temp->next;
+    }
+    cout << "NULL" << endl;
+}
+
+void showPtr(const char* name, Node* p) {
+    cout << name << " = ";
+    if (p == nullptr) cout << "NULL";
+    else cout << p->data;
+}
+
+void reverseList(Node*& head) {
+    Node* prev = nullptr;
+    Node* curr = head;
+    Node* next = nullptr;
+    int step = 1;
+
+    if (head == nullptr || head->next == nullptr)
+        return;
+
+    while (curr != nullptr) {
+        next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
+
+        cout << "Iteration " << step++ << ": ";
+        showPtr("prev", prev); cout << "  ";
+        showPtr("curr", curr); cout << "  ";
+        showPtr("next", next); cout << endl;
+    }
+    head = prev;
+}
+
+void deleteAlternate(Node*& head) {
+    if (head == nullptr || head->next == nullptr)
+        return;
+
+    Node* curr = head;
+    while (curr != nullptr && curr->next != nullptr) {
+        Node* toDelete = curr->next;
+        curr->next = toDelete->next;
+        delete toDelete;
+        curr = curr->next;
+    }
+}
+
+void freeList(Node*& head) {
+    while (head != nullptr) {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+
+int main() {
+    cout << "===== Part A: Reverse =====" << endl;
+    Node* head = nullptr;
+    int a[] = {10, 20, 30, 40, 50};
+    for (int i = 0; i < 5; i++) insertEnd(head, a[i]);
+
+    cout << "Before: "; display(head);
+    reverseList(head);
+    cout << "After : "; display(head);
+    freeList(head);
+
+    Node* empty = nullptr;
+    reverseList(empty);
+    cout << "Empty list reversed: "; display(empty);
+
+    Node* single = nullptr;
+    insertEnd(single, 99);
+    reverseList(single);
+    cout << "Single node reversed: "; display(single);
+    freeList(single);
+
+    cout << "\n===== Part B: Delete every second node =====" << endl;
+    int b[] = {10, 20, 30, 40, 50, 60};
+    for (int i = 0; i < 6; i++) insertEnd(head, b[i]);
+
+    cout << "Before: "; display(head);
+    deleteAlternate(head);
+    cout << "After : "; display(head);
+    freeList(head);
+
+    deleteAlternate(empty);
+    cout << "Empty list: "; display(empty);
+
+    insertEnd(single, 7);
+    deleteAlternate(single);
+    cout << "Single node: "; display(single);
+    freeList(single);
+
+    return 0;
+}
