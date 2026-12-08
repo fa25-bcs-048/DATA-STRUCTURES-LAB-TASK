@@ -1,0 +1,146 @@
+// Data Structures Lab Mid Term - Question 1
+// Stack implemented using two circular-array queues (push is the costly operation).
+
+#include <iostream>
+using namespace std;
+
+const int SIZE = 100;
+
+class Queue {
+private:
+    int arr[SIZE];
+    int f, r, count;
+
+public:
+    Queue() {
+        f = 0;
+        r = 0;
+        count = 0;
+    }
+
+    bool isEmpty() {
+        return count == 0;
+    }
+
+    bool isFull() {
+        return count == SIZE;
+    }
+
+    void enqueue(int x) {
+        if (isFull()) {
+            cout << "Queue is full!\n";
+            return;
+        }
+        arr[r] = x;
+        r = (r + 1) % SIZE;
+        count++;
+    }
+
+    int dequeue() {
+        if (isEmpty()) {
+            cout << "Queue is empty!\n";
+            return -1;
+        }
+        int x = arr[f];
+        f = (f + 1) % SIZE;
+        count--;
+        return x;
+    }
+
+    int front() {
+        if (isEmpty()) {
+            return -1;
+        }
+        return arr[f];
+    }
+
+    void display() {
+        cout << "[ ";
+        for (int i = 0; i < count; i++) {
+            cout << arr[(f + i) % SIZE] << " ";
+        }
+        cout << "]";
+    }
+};
+
+class MyStack {
+private:
+    Queue q1, q2;
+
+public:
+    void push(int x) {
+        if (q1.isFull()) {
+            cout << "Stack is full!\n";
+            return;
+        }
+        q2.enqueue(x);
+        while (!q1.isEmpty()) {
+            q2.enqueue(q1.dequeue());
+        }
+        Queue temp = q1;
+        q1 = q2;
+        q2 = temp;
+    }
+
+    int pop() {
+        if (isEmpty()) {
+            cout << "Stack is empty!\n";
+            return -1;
+        }
+        return q1.dequeue();
+    }
+
+    int top() {
+        if (isEmpty()) {
+            cout << "Stack is empty!\n";
+            return -1;
+        }
+        return q1.front();
+    }
+
+    bool isEmpty() {
+        return q1.isEmpty();
+    }
+
+    void display() {
+        cout << "q1 = ";
+        q1.display();
+        cout << "\nq2 = ";
+        q2.display();
+        cout << "\n";
+    }
+};
+
+int main() {
+    MyStack s;
+
+    cout << "Initial state:\n";
+    s.display();
+
+    cout << "\npush(15)\n";
+    s.push(15);
+    s.display();
+
+    cout << "\npush(25)\n";
+    s.push(25);
+    s.display();
+
+    cout << "\npush(35)\n";
+    s.push(35);
+    s.display();
+
+    cout << "\npop() = " << s.pop() << "\n";
+    s.display();
+
+    cout << "\npush(45)\n";
+    s.push(45);
+    s.display();
+
+    cout << "\ntop() = " << s.top() << "\n";
+    s.display();
+
+    cout << "\npop() = " << s.pop() << "\n";
+    s.display();
+
+    return 0;
+}
