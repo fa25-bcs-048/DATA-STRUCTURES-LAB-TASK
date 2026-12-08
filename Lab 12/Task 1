@@ -1,0 +1,134 @@
+// Lab 12 - Graded Lab Task 1
+// MST part of the project: BOUTIQUE CLOTHING STORE
+
+#include <iostream>
+#include <string>
+#include <climits>
+using namespace std;
+
+#define V 7
+
+string location[V] = {
+    "Main Warehouse",       // 0
+    "Fabric Supplier",      // 1
+    "Tailoring Unit",       // 2
+    "Downtown Boutique",    // 3
+    "Mall Branch",          // 4
+    "Online Packing Center",// 5
+    "Outlet Store"          // 6
+};
+
+// Distance in km between locations that have a direct route (0 = no direct route)
+int graph[V][V] = {
+    //  WH  FS  TU  DB  MB  OP  OS
+    {   0, 12,  8,  5,  0,  0,  0 },   // Main Warehouse
+    {  12,  0,  6,  0,  0,  0, 20 },   // Fabric Supplier
+    {   8,  6,  0,  9,  0,  0,  0 },   // Tailoring Unit
+    {   5,  0,  9,  0,  4,  7,  0 },   // Downtown Boutique
+    {   0,  0,  0,  4,  0, 10, 11 },   // Mall Branch
+    {   0,  0,  0,  7, 10,  0, 14 },   // Online Packing Center
+    {   0, 20,  0,  0, 11, 14,  0 }    // Outlet Store
+};
+
+// ---------------- Prim's algorithm ----------------
+int minKey(int key[], bool mstSet[]) {
+    int min = INT_MAX, minIndex = -1;
+    for (int v = 0; v < V; v++)
+        if (!mstSet[v] && key[v] < min) {
+            min = key[v];
+            minIndex = v;
+        }
+    return minIndex;
+}
+
+void primMST() {
+    int parent[V];
+    int key[V];
+    bool mstSet[V];
+
+    for (int i = 0; i < V; i++) {
+        key[i] = INT_MAX;
+        mstSet[i] = false;
+    }
+
+    key[0] = 0;          // start from the Main Warehouse
+    parent[0] = -1;
+
+    for (int count = 0; count < V - 1; count++) {
+        int u = minKey(key, mstSet);
+        if (u == -1) break;          // graph is not connected
+        mstSet[u] = true;
+
+        for (int v = 0; v < V; v++)
+            if (graph[u][v] && !mstSet[v] && graph[u][v] < key[v]) {
+                parent[v] = u;
+                key[v] = graph[u][v];
+            }
+    }
+
+    cout << "=== Prim's MST (Delivery Network) ===" << endl;
+    cout << "Route\t\t\t\t\t\tDistance (km)" << endl;
+    int total = 0;
+    for (int i = 1; i < V; i++) {
+        if (key[i] == INT_MAX) continue;
+        cout << location[parent[i]] << " - " << location[i] << "\t\t" << graph[i][parent[i]] << endl;
+        total += graph[i][parent[i]];
+    }
+    cout << "Total distance: " << total << " km" << endl;
+}
+
+// ---------------- Kruskal's algorithm ----------------
+struct Edge { int u, v, w; };
+
+int setOf[V];
+
+int findSet(int x) {
+    while (setOf[x] != x) {
+        setOf[x] = setOf[setOf[x]];
+        x = setOf[x];
+    }
+    return x;
+}
+
+void kruskalMST() {
+    Edge edges[V * V];
+    int m = 0;
+
+    for (int i = 0; i < V; i++)
+        for (int j = i + 1; j < V; j++)
+            if (graph[i][j]) edges[m++] = {i, j, graph[i][j]};
+
+    // sort edges by weight (insertion sort)
+    for (int i = 1; i < m; i++) {
+        Edge key = edges[i];
+        int j = i - 1;
+        while (j >= 0 && edges[j].w > key.w) {
+            edges[j + 1] = edges[j];
+            j--;
+        }
+        edges[j + 1] = key;
+    }
+
+    for (int i = 0; i < V; i++) setOf[i] = i;
+
+    cout << "\n=== Kruskal's MST (Delivery Network) ===" << endl;
+    cout << "Route\t\t\t\t\t\tDistance (km)" << endl;
+    int total = 0, taken = 0;
+    for (int i = 0; i < m && taken < V - 1; i++) {
+        int a = findSet(edges[i].u), b = findSet(edges[i].v);
+        if (a != b) {
+            setOf[a] = b;
+            cout << location[edges[i].u] << " - " << location[edges[i].v] << "\t\t" << edges[i].w << endl;
+            total += edges[i].w;
+            taken++;
+        }
+    }
+    cout << "Total distance: " << total << " km" << endl;
+}
+
+int main() {
+    cout << "Boutique Clothing Store - Minimum Delivery Network\n" << endl;
+    primMST();
+    kruskalMST();
+    return 0;
+}
