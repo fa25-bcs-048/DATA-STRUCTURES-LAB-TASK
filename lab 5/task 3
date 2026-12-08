@@ -1,0 +1,58 @@
+#include <iostream>
+#include <stack>
+#include <sstream>
+using namespace std;
+
+int evaluatePostfix(string exp) {
+    stack<int> s;
+    stringstream ss(exp);
+    string token;
+
+    while (ss >> token) {
+        if (isdigit(token[0])) {
+            s.push(stoi(token));
+        }
+        else {
+            int b = s.top();
+            s.pop();
+
+            int a = s.top();
+            s.pop();
+
+            int result;
+
+            switch (token[0]) {
+                case '+':
+                    result = a + b;
+                    break;
+
+                case '-':
+                    result = a - b;
+                    break;
+
+                case '*':
+                    result = a * b;
+                    break;
+
+                case '/':
+                    result = a / b;
+                    break;
+            }
+
+            s.push(result);
+        }
+    }
+
+    return s.top();
+}
+
+int main() {
+    string exp;
+
+    cout << "Enter postfix expression with spaces: ";
+    getline(cin, exp);
+
+    cout << "Result: " << evaluatePostfix(exp);
+
+    return 0;
+}
