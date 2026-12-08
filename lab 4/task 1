@@ -1,0 +1,57 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+void deleteValues(Node*& head, int choice) {
+    while (head != NULL &&
+           ((choice == 1 && head->data % 2 == 0) ||
+            (choice == 2 && head->data % 2 != 0))) {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
+    }
+
+    Node* current = head;
+
+    while (current != NULL && current->next != NULL) {
+        if ((choice == 1 && current->next->data % 2 == 0) ||
+            (choice == 2 && current->next->data % 2 != 0)) {
+            Node* temp = current->next;
+            current->next = temp->next;
+            delete temp;
+        } else {
+            current = current->next;
+        }
+    }
+}
+
+void display(Node* head) {
+    while (head != NULL) {
+        cout << head->data << " ";
+        head = head->next;
+    }
+    cout << endl;
+}
+
+int main() {
+    Node* head = new Node{10, new Node{15, new Node{20, new Node{25, NULL}}}};
+
+    cout << "Original List: ";
+    display(head);
+
+    int choice;
+    cout << "1. Delete Even Values\n2. Delete Odd Values\n";
+    cout << "Enter choice: ";
+    cin >> choice;
+
+    deleteValues(head, choice);
+
+    cout << "Updated List: ";
+    display(head);
+
+    return 0;
+}
